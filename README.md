@@ -37,7 +37,18 @@
 4. التدريب ياخذ تقريباً **20 إلى 30 دقيقة** للنموذجين.
 5. آخر خلية تطلعلج **رابط** للواجهة، تگدرين تفتحينه حتى من الموبايل.
 
-### تشغيل الواجهة بس (`app.py`)
+### 🎤 يوم العرض: تشغيل الواجهة بدقيقة بدون تدريب
+
+<a href="https://colab.research.google.com/github/zainabeng34-stack/brain-tumor-mri-classifier/blob/main/notebooks/demo_day.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open Demo In Colab"></a>
+
+1. اضغطي الزر فوق، فينفتح نوتبوك `notebooks/demo_day.ipynb`.
+2. **Runtime ← Run all**.
+3. لمن يطلب ملف، ارفعي `brain_tumor_efficientnet_b0.pth` من جهازج.
+4. يطلعلج رابط الواجهة خلال دقيقة تقريباً.
+
+**ميزة إضافية:** إذا أعلى نسبة أقل من 60%، الواجهة تنبّه إن **النموذج غير متأكد** والنتيجة غير موثوقة.
+
+### تشغيل الواجهة على جهازج (`app.py`)
 
 بعد التدريب، نزّلي ملف `brain_tumor_efficientnet_b0.pth` وحطيه جنب `app.py`، وبعدين:
 
@@ -55,7 +66,8 @@ python app.py
 ```
 brain-tumor-mri-classifier/
 ├── notebooks/
-│   └── brain_tumor_classification.ipynb   ← كل المشروع: تدريب + تقييم + Grad-CAM + واجهة
+│   ├── brain_tumor_classification.ipynb   ← كل المشروع: تدريب + تقييم + Grad-CAM + واجهة
+│   └── demo_day.ipynb                     ← يوم العرض: يحمّل النموذج ويشغّل الواجهة بدون تدريب
 ├── app.py                                 ← الواجهة لحالها (تحتاج ملف النموذج)
 ├── requirements.txt                       ← المكتبات المطلوبة
 └── README.md

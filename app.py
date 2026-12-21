@@ -80,21 +80,31 @@ def overlay_heatmap(pil_img, cam, alpha=0.45):
     return Image.fromarray(np.uint8(np.clip(mixed, 0, 1) * 255))
 
 
+CONFIDENCE_THRESHOLD = 0.60  # أقل من هذي النسبة = النموذج غير متأكد
+
+
 def predict(pil_img):
     if pil_img is None:
-        return None, None
+        return None, None, ""
     pil_img = pil_img.convert("RGB")
     x = eval_tf(pil_img).unsqueeze(0).to(device)
-    cam, probs, _ = gradcam(x)
+    cam, probs, pred = gradcam(x)
     labels = {f"{c} ({CLASSES_AR.get(c, c)})": float(p) for c, p in zip(CLASSES, probs)}
-    return labels, overlay_heatmap(pil_img, cam)
+    top = float(probs[pred])
+    if top < CONFIDENCE_THRESHOLD:
+        note = (f"⚠️ النموذج غير متأكد: أعلى نسبة {top*100:.0f}% بس. "
+                "النتيجة غير موثوقة، وممكن تكون الصورة مختلفة عن الصور اللي تدرب عليها.")
+    else:
+        note = f"✅ النموذج واثق ({top*100:.0f}%): {CLASSES[pred]} ({CLASSES_AR.get(CLASSES[pred], '')})"
+    return labels, overlay_heatmap(pil_img, cam), note
 
 
 demo = gr.Interface(
     fn=predict,
     inputs=gr.Image(type="pil", label="صورة MRI للدماغ"),
     outputs=[gr.Label(num_top_classes=4, label="النتيجة"),
-             gr.Image(type="pil", label="Grad-CAM: وين ركّز النموذج")],
+             gr.Image(type="pil", label="Grad-CAM: وين ركّز النموذج"),
+             gr.Textbox(label="مدى ثقة النموذج")],
     title="🧠 Brain Tumor MRI Classifier",
     description="ارفع صورة رنين للدماغ والنموذج يصنفها لأربع فئات، ويوضح المنطقة اللي اعتمد عليها. "
                 "⚠️ مشروع تعليمي، مو أداة تشخيص طبي.",
